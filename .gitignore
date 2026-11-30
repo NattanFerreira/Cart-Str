@@ -1,0 +1,14 @@
+# Ambientes virtuais Python
+.venv/
+venv/
+env/
+
+# Cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Logs e resultados temporários locais
+*.log
+.DS_Store
+resultados_str_*.json

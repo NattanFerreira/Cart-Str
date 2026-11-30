@@ -12,6 +12,7 @@ import os
 import sys
 import time
 import json
+import socket
 import base64
 import asyncio
 import cv2
@@ -95,6 +96,19 @@ async def processar_requisicao_http(conn, request):
             ]), body)
         return Response(404, "Not Found", Headers(), b"Arquivo nao encontrado")
 
+    # Endpoint de Healthcheck (Render / Cloud Load Balancer)
+    if path in ("/health", "/healthz"):
+        data = json.dumps({
+            "status": "ok",
+            "servico": "SmartCart STR",
+            "modelo_visao": pipeline_visao.modelo_tipo,
+            "deadline_ms": DEADLINE_MS
+        }).encode('utf-8')
+        return Response(200, "OK", Headers([
+            ("Content-Type", "application/json"),
+            ("Content-Length", str(len(data)))
+        ]), data)
+
     # Endpoint REST: Status do Carrinho
     if path == "/api/cart":
         data = json.dumps(carrinho_mgr.obter_resumo()).encode('utf-8')
@@ -106,6 +120,15 @@ async def processar_requisicao_http(conn, request):
     # Endpoint REST: Métricas de Telemetria STR
     if path == "/api/telemetry":
         data = json.dumps(telemetria.obter_metricas_atuais()).encode('utf-8')
+        return Response(200, "OK", Headers([
+            ("Content-Type", "application/json"),
+            ("Content-Length", str(len(data)))
+        ]), data)
+
+    # Endpoint REST: Resetar Telemetria para nova rodada experimental
+    if path == "/api/telemetry/reset":
+        telemetria.resetar()
+        data = json.dumps({"status": "reset", "total_amostras": 0}).encode('utf-8')
         return Response(200, "OK", Headers([
             ("Content-Type", "application/json"),
             ("Content-Length", str(len(data)))
@@ -130,22 +153,44 @@ async def broadcast_dashboard(payload: dict):
 async def lidar_com_camera(ws):
     """
     Manipula o fluxo contínuo de quadros do ESP32-CAM ou do cliente PC.
-    Aplica medição monotônica de alta precisão (ns) para garantia do deadline STR (<150ms).
+    Aplica medição monotônica de alta precisão (ns) para garantia do deadline STR (<3000ms).
     """
     global ultimo_frame_b64, deteccoes_recentes
     print("[SERVER-STR] Câmera acoplada ao cesto conectada com sucesso!")
 
+    # Garante TCP_NODELAY (desativa algoritmo de Nagle) para despacho imediato STR
+    try:
+        sock = ws.transport.get_extra_info("socket") if hasattr(ws, "transport") and ws.transport else None
+        if sock is not None:
+            sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+    except Exception:
+        pass
+
+    ack_frames = False
+    seq_frame = 0
+
     try:
         async for mensagem in ws:
-            # Medição Monotônica de Alta Precisão ponta a ponta
+            # Medição Monotônica de Alta Precisão no Servidor
             t_inicio_ns = time.perf_counter_ns()
 
-            # Mensagens de texto (handshake / status do cliente)
+            # Mensagens de texto (handshake / controle de telemetria)
             if isinstance(mensagem, str):
                 try:
                     cmd_cam = json.loads(mensagem)
-                    if cmd_cam.get("tipo") == "DISPOSITIVO_BORDA":
+                    tipo_cmd = cmd_cam.get("tipo")
+                    if tipo_cmd == "DISPOSITIVO_BORDA":
                         print(f"[BORDA] Identificação recebida: {cmd_cam.get('id')}")
+                        if cmd_cam.get("ack_frames"):
+                            ack_frames = True
+                        if cmd_cam.get("reset_telemetria"):
+                            telemetria.resetar()
+                            carrinho_mgr.limpar_carrinho()
+                    elif tipo_cmd == "RESET_TELEMETRIA":
+                        telemetria.resetar()
+                        carrinho_mgr.limpar_carrinho()
+                        seq_frame = 0
+                        await ws.send(json.dumps({"evento": "ACK_RESET"}))
                 except Exception:
                     pass
                 continue
@@ -186,7 +231,18 @@ async def lidar_com_camera(ws):
             ultimo_frame_b64 = base64.b64encode(buffer_jpeg).decode('utf-8')
 
             t_fim_ns = time.perf_counter_ns()
+            proc_ms = (t_fim_ns - t_inicio_ns) / 1_000_000.0
             metricas_str = telemetria.registrar_amostra(t_inicio_ns, t_fim_ns)
+
+            # Confirmação ACK por frame quando requisitada pelo Benchmark STR E2E
+            if ack_frames:
+                seq_frame += 1
+                await ws.send(json.dumps({
+                    "evento": "ACK_FRAME",
+                    "seq": seq_frame,
+                    "proc_ms": round(proc_ms, 4),
+                    "dets": len(deteccoes)
+                }))
 
             # 5. Broadcast para o Dashboard Web
             await broadcast_dashboard({

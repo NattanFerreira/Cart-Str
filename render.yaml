@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: smartcart-str
+    runtime: python
+    plan: free
+    buildCommand: bash build.sh
+    startCommand: python server.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: MKL_NUM_THREADS
+        value: "1"
+      - key: TORCH_NUM_THREADS
+        value: "1"
+      - key: MALLOC_ARENA_MAX
+        value: "2"
+      - key: YOLO_CONFIG_DIR
+        value: /tmp/Ultralytics

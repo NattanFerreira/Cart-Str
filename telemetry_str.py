@@ -17,10 +17,13 @@ class TelemetriaSTR:
     def __init__(self, deadline_ms: float = 3000.0, historico_max: int = 100):
         self.deadline_ms = deadline_ms
         self.historico_max = historico_max
+        self.resetar()
 
+    def resetar(self) -> None:
+        """Zera todos os acumuladores estatísticos para início de nova bateria experimental."""
         # Histórico de latências e jitters (em ms)
-        self.latencias: deque = deque(maxlen=historico_max)
-        self.jitters: deque = deque(maxlen=historico_max)
+        self.latencias: deque = deque(maxlen=self.historico_max)
+        self.jitters: deque = deque(maxlen=self.historico_max)
 
         # Métricas acumuladas globais
         self.total_amostras: int = 0

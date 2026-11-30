@@ -15,9 +15,12 @@ import time
 from typing import List, Dict, Any, Tuple
 from config import CONFIDENCE_THRESHOLD, CATALOGO_PRODUTOS
 
+os.environ.setdefault("YOLO_CONFIG_DIR", "/tmp/Ultralytics")
+
 try:
     import torch
-    torch.set_num_threads(4)
+    _default_threads = min(4, os.cpu_count() or 1)
+    torch.set_num_threads(int(os.environ.get("TORCH_NUM_THREADS", _default_threads)))
 except Exception:
     pass
 

@@ -11,13 +11,13 @@ Produtos são adicionados ao entrar na visão e removidos ao saírem.
 
 import os
 
-# Configurações de Rede e Servidor
-SERVER_HOST = "0.0.0.0"
-SERVER_PORT = 8765
-DASHBOARD_PORT = 8765
+# Configurações de Rede e Servidor (suporte híbrido Localhost e Nuvem / Render)
+SERVER_HOST = os.environ.get("HOST", "0.0.0.0")
+SERVER_PORT = int(os.environ.get("PORT", 8765))
+DASHBOARD_PORT = SERVER_PORT
 
 # Requisitos de Sistemas em Tempo Real (STR)
-DEADLINE_MS = 3000.0         # Deadline estipulado estendido para 3000 ms para garantia estrita de STR
+DEADLINE_MS = float(os.environ.get("DEADLINE_MS", 3000.0))  # Deadline estipulado estendido para 3000 ms para garantia estrita de STR
 TARGET_FPS = 20              # Taxa de amostragem nominal: 20 FPS (período nominal T = 50 ms)
 NOMINAL_PERIOD_MS = 1000.0 / TARGET_FPS
 CONFIDENCE_THRESHOLD = 0.40  # Limiar calibrado: 40% de confiança para classes YOLO
