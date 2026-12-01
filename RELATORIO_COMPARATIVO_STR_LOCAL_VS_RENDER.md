@@ -33,7 +33,7 @@ Para assegurar rigor científico e comparabilidade estrita entre os dois cenári
 
 | Característica | Ambiente 1: Localhost (Edge Host) | Ambiente 2: Nuvem (Render Free Tier) |
 | :--- | :--- | :--- |
-| **Processador (CPU)** | AMD Ryzen 5 3500U (4 Cores / 8 Threads @ até 3,70 GHz) | vCPU Compartilhada Cloud (`0,1 CPU` cgroup throttled, `TORCH_NUM_THREADS=1`) |
+| **Processador (CPU)** | AMD Ryzen 5 3500U (4 Cores / 8 Threads @ até 3,70 GHz) | vCPU Compartilhada Cloud (Render Free Tier, `TORCH_NUM_THREADS=1`) |
 | **Memória RAM** | 9,6 GiB DDR4 (Sistema Operacional GPOS Fedora Linux 45) | 512 MB RAM isolada em container Linux (`MALLOC_ARENA_MAX=2`, RSS $\approx 422\text{ MB}$) |
 | **Canal de Rede** | Interface Loopback (`127.0.0.1`), WebSocket puro (`ws://`) | Rede WAN de Internet pública (região do Render não verificada) + Proxy Reverso TLS 1.3 (`wss://`) |
 | **Runtime Python** | Python 3.15.2 + PyTorch 2.15.0+cpu | Python 3.11.11 + PyTorch CPU |
@@ -129,7 +129,7 @@ Na literatura e na especificação do projeto SmartCart STR (`avaliacao.txt` e `
 
 ### 6.2. Escalonamento de CPU: GPOS Local vs. Container Cgroup Cloud
 Um fenômeno clássico de Sistemas em Tempo Real emerge ao comparar a mediana (P50) e o pior caso (WCET) internos do servidor (`proc_ms`):
-* Na **mediana (P50)** e no **P95**, o processador local Ryzen 5 3500U (`67,68 ms` / `115,72 ms`) é **2,5× mais rápido** que a vCPU compartilhada do Render (`169,86 ms` / `211,27 ms`), que sofre limitação de cota (*CFS bandwidth throttling* do plano gratuito de 0,1 vCPU).
+* Na **mediana (P50)** e no **P95**, o processador local Ryzen 5 3500U (`67,68 ms` / `115,72 ms`) é **2,5× mais rápido** que a vCPU compartilhada do Render (`169,86 ms` / `211,27 ms`), sujeita a limitação de cota e compartilhamento de recursos do plano gratuito.
 * Contudo, em **3 amostras isoladas (`0,6%`)** no host local Linux de uso geral (GPOS, com navegador/IDE ativos e uso de swap), ocorreram preempções de escalonamento que elevaram pontualmente o WCET interno a `441,71 ms` (ainda abaixo de 500 ms). Isso ilustra na prática por que kernels GPOS sem patch `PREEMPT_RT` oferecem garantias **Soft Real-Time** (percentis P95/P99 estreitos, mas sujeitos a *outliers* raros de escalonamento).
 
 ### 6.3. Impacto Direto na Histerese Anti-Flicker e Experiência do Usuário
