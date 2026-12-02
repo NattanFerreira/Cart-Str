@@ -101,28 +101,28 @@ O sistema adota uma arquitetura distribuída cliente-servidor orientada a evento
 
 ```mermaid
 flowchart TD
-    subgraph Borda ["Borda Física (Nó Embarcado - ESP32-CAM / PC Client)"]
-        A[Sensor OV2640 / Borda do Cesto] -->|Captura QVGA / JPEG| B[Buffer Duplo em PSRAM]
-        B -->|Drenagem CAMERA_GRAB_LATEST| C[Cliente WebSocket TCP_NODELAY]
-        H[Buzzer Piezoelétrico GPIO 13] <--|1 Beep Adição / 2 Beeps Remoção| C
+    subgraph Borda["Borda Física (Nó Embarcado - ESP32-CAM / PC Client)"]
+        A["Sensor OV2640 / Borda do Cesto"] -->|Captura QVGA / JPEG| B["Buffer Duplo em PSRAM"]
+        B -->|Drenagem CAMERA_GRAB_LATEST| C["Cliente WebSocket TCP_NODELAY"]
+        C -->|1 Beep Adição / 2 Beeps Remoção| H["Buzzer Piezoelétrico GPIO 13"]
     end
 
-    subgraph Rede ["Canal de Transporte"]
-        C -->|Frames Binários JPEG ~24KB| D[Canal WebSocket /ws/camera]
+    subgraph Rede["Canal de Transporte"]
+        C -->|Frames Binários JPEG ~24KB| D["Canal WebSocket /ws/camera"]
         D -->|ACK_FRAME e Comandos Sonoros| C
     end
 
-    subgraph Servidor ["Servidor Central STR (Python Backend)"]
-        D --> E[Recepção Assíncrona - server.py]
-        E --> F[Pipeline Visão YOLOv8n / NMS]
-        F --> G[Gerenciador de Cesto com Histerese]
-        G --> I[Módulo Telemetria STR Monotônica]
-        I --> J[Broadcaster WebSocket /ws/dashboard]
+    subgraph Servidor["Servidor Central STR (Python Backend)"]
+        D --> E["Recepção Assíncrona - server.py"]
+        E --> F["Pipeline Visão YOLOv8n / NMS"]
+        F --> G["Gerenciador de Cesto com Histerese"]
+        G --> I["Módulo Telemetria STR Monotônica"]
+        I --> J["Broadcaster WebSocket /ws/dashboard"]
     end
 
-    subgraph Dashboard ["Interface Homem-Máquina (Frontend)"]
-        J --> K[Dashboard Web / Canvas STR]
-        K -->|Exibição em Tempo Real| L[Stream de Vídeo, HUD, Tabela de Carrinho e Gráfico de Latência]
+    subgraph Dashboard["Interface Homem-Máquina (Frontend)"]
+        J --> K["Dashboard Web / Canvas STR"]
+        K -->|Exibição em Tempo Real| L["Stream de Vídeo, HUD, Tabela de Carrinho e Gráfico de Latência"]
     end
 ```
 
