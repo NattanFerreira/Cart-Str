@@ -12,7 +12,7 @@ para prevenir instabilidades de amostragem e oclusões transitórias (ex: mão d
 
 import time
 from typing import Dict, Any, List, Tuple, Optional
-from config import (
+from src.config import (
     CATALOGO_PRODUTOS, CONFIDENCE_THRESHOLD,
     PRESENCE_CONFIRM_FRAMES, ABSENCE_TIMEOUT_SEC
 )

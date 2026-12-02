@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
     buildCommand: bash build.sh
-    startCommand: python server.py
+    startCommand: python -m src.server
     healthCheckPath: /healthz
     envVars:
       - key: PYTHON_VERSION

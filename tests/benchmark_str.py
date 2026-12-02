@@ -193,7 +193,7 @@ async def executar_benchmark(
             ws_cam_url,
             subprotocols=["arduino"],
             max_size=10 * 1024 * 1024,
-            open_timeout=45,
+            open_timeout=120,
             ping_interval=20,
             ping_timeout=30,
         ) as ws:

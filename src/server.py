@@ -21,13 +21,18 @@ import websockets
 from websockets.datastructures import Headers
 from websockets.http11 import Response
 
-from config import (
+# Garante que a raiz do projeto esteja no sys.path mesmo ao executar `python src/server.py`
+_ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT_DIR not in sys.path:
+    sys.path.insert(0, _ROOT_DIR)
+
+from src.config import (
     SERVER_HOST, SERVER_PORT, DEADLINE_MS,
     STATIC_DIR, CATALOGO_PRODUTOS
 )
-from cart_manager import GerenciadorCarrinhoAoVivo
-from telemetry_str import TelemetriaSTR
-from vision_pipeline import PipelineVisao
+from src.cart_manager import GerenciadorCarrinhoAoVivo
+from src.telemetry_str import TelemetriaSTR
+from src.vision_pipeline import PipelineVisao
 
 # Instâncias Centrais do Sistema STR
 carrinho_mgr = GerenciadorCarrinhoAoVivo()

@@ -9,8 +9,12 @@ Valida a histerese temporal e a garantia de que o carrinho reflete estritamente
 o que está fisicamente presente no campo de visão da câmera em tempo real.
 """
 
+import os
+import sys
 import time
-from cart_manager import GerenciadorCarrinhoAoVivo
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+from src.cart_manager import GerenciadorCarrinhoAoVivo
 
 def testar_histerese_e_fluxo_ao_vivo():
     print("=" * 65)

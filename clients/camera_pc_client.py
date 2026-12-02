@@ -14,14 +14,22 @@ Permite testar a entrada e saída de produtos em tempo real com teclas interativ
 """
 
 import os
-os.environ.setdefault("QT_QPA_PLATFORM", "xcb")
+import sys
+
+if sys.platform.startswith("linux"):
+    os.environ.setdefault("QT_QPA_PLATFORM", "xcb")
+
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 
 import cv2
 import asyncio
 import websockets
 import time
 import argparse
-import sys
 import numpy as np
 import json
 
@@ -205,8 +213,13 @@ class CameraCestoClient:
 
                 # Exibição do preview local e controle de teclado
                 if self.show_preview:
-                    cv2.imshow("SmartCart STR - Visao do Cesto", frame)
-                    key = cv2.waitKey(1) & 0xFF
+                    try:
+                        cv2.imshow("SmartCart STR - Visao do Cesto", frame)
+                        key = cv2.waitKey(1) & 0xFF
+                    except cv2.error:
+                        print("[CAM-CESTO] AVISO: Interface gráfica OpenCV indisponível (ex: opencv-python-headless). Continuando sem preview.")
+                        self.show_preview = False
+                        key = -1
 
                     if key == ord('q') or key == ord('Q') or key == 27:
                         self.running = False
@@ -242,7 +255,11 @@ class CameraCestoClient:
             tarefa_feedback.cancel()
             if self.cap:
                 self.cap.release()
-            cv2.destroyAllWindows()
+            if self.show_preview:
+                try:
+                    cv2.destroyAllWindows()
+                except cv2.error:
+                    pass
 
     async def executar(self):
         self.inicializar_dispositivo()

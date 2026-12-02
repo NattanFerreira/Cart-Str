@@ -9,13 +9,14 @@ Especializado para visão interna do cesto: monitora múltiplos produtos simulta
 """
 
 import os
+import tempfile
 import cv2
 import numpy as np
 import time
 from typing import List, Dict, Any, Tuple
-from config import CONFIDENCE_THRESHOLD, CATALOGO_PRODUTOS
+from src.config import CONFIDENCE_THRESHOLD, CATALOGO_PRODUTOS, BASE_DIR
 
-os.environ.setdefault("YOLO_CONFIG_DIR", "/tmp/Ultralytics")
+os.environ.setdefault("YOLO_CONFIG_DIR", os.path.join(tempfile.gettempdir(), "Ultralytics"))
 
 try:
     import torch
@@ -60,11 +61,13 @@ class PipelineVisao:
         try:
             from ultralytics import YOLO
 
-            base_dir = os.path.dirname(os.path.abspath(__file__))
-            caminho_local = os.path.join(base_dir, "yolov8n.pt")
+            caminho_local = os.path.join(BASE_DIR, "models", "yolov8n.pt")
+            caminho_raiz = os.path.join(BASE_DIR, "yolov8n.pt")
 
             if os.path.exists(caminho_local):
                 caminho_modelo = caminho_local
+            elif os.path.exists(caminho_raiz):
+                caminho_modelo = caminho_raiz
             else:
                 caminho_modelo = "yolov8n.pt"
 
