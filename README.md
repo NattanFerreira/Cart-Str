@@ -78,7 +78,7 @@ O funcionamento completo do **SmartCart STR** ocorre em um ciclo contínuo de ca
 ### 3.2. Decomposição do Pior Tempo de Execução (WCET)
 A latência de ponta a ponta ($T_{\text{total}}$) de cada ciclo do sistema é modelada pela soma do tempo de execução de suas tarefas constituintes:
 
-$$T_{\text{total\_WCET}} = T_{\text{captura}} + T_{\text{envio}} + T_{\text{inferência}} + T_{\text{registro}} + T_{\text{retorno}} \le D$$
+$$T_{\text{WCET}} = T_{\text{captura}} + T_{\text{envio}} + T_{\text{inferência}} + T_{\text{registro}} + T_{\text{retorno}} \le D$$
 
 | Componente da Tarefa | Notação | Descrição |
 | :--- | :---: | :--- |
